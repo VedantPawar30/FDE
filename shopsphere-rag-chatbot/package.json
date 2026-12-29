@@ -1,0 +1,27 @@
+{
+  "name": "shopsphere-rag-chatbot",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "ingest": "node src/scripts/ingest.js",
+    "embed": "node src/scripts/generate-embeddings.js",
+    "pinecone:create": "node src/scripts/create-index.js",
+    "pinecone:upsert": "node src/scripts/upsert-vectors.js",
+    "retrieval:test": "node src/scripts/test-retrieval.js",
+    "rag:test": "node src/scripts/test-rag.js",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "type": "module",
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@langchain/textsplitters": "^1.0.2",
+    "@pinecone-database/pinecone": "^10.0.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "openai": "^7.74.0",
+    "pdf-parse": "^2.4.5"
+  }
+}
