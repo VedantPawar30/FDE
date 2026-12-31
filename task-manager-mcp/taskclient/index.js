@@ -1,8 +1,8 @@
 
-import "dotenv/config";
+
 
 import express from "express";
-
+import "dotenv/config";
 
 import {
     runTaskAssistant,
@@ -19,7 +19,7 @@ import {
 
 const app = express();
 
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json());
 
 const PORT = process.env.PORT;
 

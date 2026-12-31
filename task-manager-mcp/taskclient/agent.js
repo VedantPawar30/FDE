@@ -1,5 +1,4 @@
 
-import "dotenv/config";
 
 import {
     Agent,
@@ -8,6 +7,8 @@ import {
     MCPServerStreamableHttp,
     setTracingDisabled
 } from "@openai/agents";
+
+import "dotenv/config";
 
 // Disable OpenAI tracing for this Groq-based project
 setTracingDisabled(true);
@@ -42,7 +43,27 @@ const taskServer = new MCPServerStreamableHttp({
 
 });
 
-// Create Agent
+// Create Agent Runner with Groq provider
+const runner = new Runner({
+
+    modelProvider: groqProvider
+
+});
+
+// Connect to MCP server
+await taskServer.connect();
+
+const taskGuidelinesResource = await taskServer.readResource("task://guidelines");
+const taskGuidelines = taskGuidelinesResource.contents
+    .map((content) => content.text)
+    .filter((text) => typeof text === "string")
+    .join("\n");
+
+if (!taskGuidelines) {
+    throw new Error("Task guidelines resource did not contain text");
+}
+
+// Create Agent with guidelines read from the MCP server
 const agent = new Agent({
 
     name: "Task Manager",
@@ -62,6 +83,9 @@ const agent = new Agent({
         Always verify tool results before
         claiming an operation was successful.
 
+        Follow these task management guidelines:
+        ${taskGuidelines}
+
         Respond in friendly, simple language.
     `,
 
@@ -70,16 +94,6 @@ const agent = new Agent({
     mcpServers: [taskServer]
 
 });
-
-// Create Agent Runner with Groq provider
-const runner = new Runner({
-
-    modelProvider: groqProvider
-
-});
-
-// Connect to MCP server
-await taskServer.connect();
 
 // Export a reusable assistant function
 export async function runTaskAssistant(message) {
